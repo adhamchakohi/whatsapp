@@ -292,6 +292,9 @@ func (wa *WhatsAppClient) HandleMatrixMessageRemove(ctx context.Context, msg *br
 }
 
 func (wa *WhatsAppClient) HandleMatrixReadReceipt(ctx context.Context, receipt *bridgev2.MatrixReadReceipt) (retErr error) {
+	if !wa.Main.Config.BridgeReadReceipts {
+		return nil
+	}
 	if !receipt.ReadUpTo.After(receipt.LastRead) {
 		return nil
 	}

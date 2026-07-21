@@ -419,17 +419,19 @@ func (wa *WhatsAppClient) syncRemoteProfile(ctx context.Context, ghost *bridgev2
 }
 
 func (wa *WhatsAppClient) HandleMatrixViewingChat(ctx context.Context, msg *bridgev2.MatrixViewingChat) error {
-	var presence types.Presence
-	if msg.Portal != nil {
-		presence = types.PresenceAvailable
-	} else {
-		presence = types.PresenceUnavailable
-	}
+	if wa.Main.Config.BridgePresence {
+		var presence types.Presence
+		if msg.Portal != nil {
+			presence = types.PresenceAvailable
+		} else {
+			presence = types.PresenceUnavailable
+		}
 
-	if wa.lastPresence != presence {
-		err := wa.updatePresence(ctx, presence)
-		if err != nil {
-			zerolog.Ctx(ctx).Warn().Err(err).Msg("Failed to set presence when viewing chat")
+		if wa.lastPresence != presence {
+			err := wa.updatePresence(ctx, presence)
+			if err != nil {
+				zerolog.Ctx(ctx).Warn().Err(err).Msg("Failed to set presence when viewing chat")
+			}
 		}
 	}
 

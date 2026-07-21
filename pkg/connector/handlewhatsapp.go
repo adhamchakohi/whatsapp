@@ -150,11 +150,13 @@ func (wa *WhatsAppClient) handleWAEvent(rawEvt any) (success bool) {
 	case *events.PushNameSetting:
 		// Send presence available when connecting and when the pushname is changed.
 		// This makes sure that outgoing messages always have the right pushname.
-		err := wa.updatePresence(ctx, types.PresenceUnavailable)
-		if err != nil {
-			log.Warn().Err(err).Msg("Failed to send presence after push name update")
+		if wa.Main.Config.BridgePresence {
+			err := wa.updatePresence(ctx, types.PresenceUnavailable)
+			if err != nil {
+				log.Warn().Err(err).Msg("Failed to send presence after push name update")
+			}
 		}
-		_, _, err = wa.GetStore().Contacts.PutPushName(ctx, wa.JID.ToNonAD(), evt.Action.GetName())
+		_, _, err := wa.GetStore().Contacts.PutPushName(ctx, wa.JID.ToNonAD(), evt.Action.GetName())
 		if err != nil {
 			log.Err(err).Msg("Failed to update push name in store")
 		}
@@ -174,12 +176,14 @@ func (wa *WhatsAppClient) handleWAEvent(rawEvt any) (success bool) {
 		log.Debug().Msg("Connected to WhatsApp socket")
 		wa.UserLogin.BridgeState.Send(status.BridgeState{StateEvent: status.StateConnected})
 		if len(wa.GetStore().PushName) > 0 {
-			go func() {
-				err := wa.updatePresence(ctx, types.PresenceUnavailable)
-				if err != nil {
-					log.Warn().Err(err).Msg("Failed to send initial presence after connecting")
-				}
-			}()
+			if wa.Main.Config.BridgePresence {
+				go func() {
+					err := wa.updatePresence(ctx, types.PresenceUnavailable)
+					if err != nil {
+						log.Warn().Err(err).Msg("Failed to send initial presence after connecting")
+					}
+				}()
+			}
 			go wa.syncRemoteProfile(ctx, nil)
 		}
 	case *events.OfflineSyncPreview:
@@ -849,9 +853,11 @@ func (wa *WhatsAppClient) handleWAAppStateSyncComplete(ctx context.Context, evt 
 		Uint64("patch_version", evt.Version).
 		Logger()
 	if len(wa.GetStore().PushName) > 0 && evt.Name == appstate.WAPatchCriticalBlock {
-		err := wa.updatePresence(ctx, types.PresenceUnavailable)
-		if err != nil {
-			log.Warn().Err(err).Msg("Failed to send presence after app state sync")
+		if wa.Main.Config.BridgePresence {
+			err := wa.updatePresence(ctx, types.PresenceUnavailable)
+			if err != nil {
+				log.Warn().Err(err).Msg("Failed to send presence after app state sync")
+			}
 		}
 		go wa.syncRemoteProfile(log.WithContext(context.Background()), nil)
 	} else if evt.Name == appstate.WAPatchCriticalUnblockLow {

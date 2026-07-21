@@ -27,6 +27,13 @@ identity_change_notices: false
 # Should the bridge mark you as online on WhatsApp when you send typing notifications?
 # Full presence bridging is not supported.
 send_presence_on_typing: false
+# Should the bridge broadcast your online/offline presence to WhatsApp contacts?
+# When false, your WhatsApp contacts will never see you as "online" from the bridge.
+# This also suppresses presence sent on connect, pushname change, and app state sync.
+bridge_presence: false
+# Should the bridge forward your read receipts to WhatsApp contacts?
+# When false, WhatsApp contacts will never see blue ticks for messages you read in Element.
+bridge_read_receipts: false
 # Should WhatsApp status messages be bridged into a Matrix room?
 enable_status_broadcast: true
 # Should sending WhatsApp status messages be allowed?

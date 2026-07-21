@@ -17,7 +17,7 @@ import (
 var WhatsAppGeneralCaps = &bridgev2.NetworkGeneralCapabilities{
 	DisappearingMessages: true,
 	AggressiveUpdateInfo: true,
-	ImplicitReadReceipts: true,
+	ImplicitReadReceipts: false,
 	Provisioning: bridgev2.ProvisioningCapabilities{
 		ImagePackImport: true,
 		ResolveIdentifier: bridgev2.ResolveIdentifierCapabilities{
